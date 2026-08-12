@@ -25,9 +25,13 @@ class PatrolNode(BasicNavigator):
         #导航相关定义
         self.declare_parameter('initial_point', [0.0, 0.0, 0.0])  # 初始点参数，默认值为 [x, y, yaw]
         # 目标点参数，默认值为 [[x, y, yaw]]，三位数字表示一个目标点的坐标和朝向，多个目标点可以用列表表示
-        self.declare_parameter('target_points', [[0.0, 0.0, 0.0,1,-3,1.57]])  
+        self.declare_parameter('target_points', [0.0, 0.0, 0.0,1.0,-3.0,1.57])  
         self.initial_point_ = self.get_parameter('initial_point').value
-        self.target_points = self.get_parameter('target_points').value
+        self.target_points_ = self.get_parameter('target_points').value
+
+        #实时获取机器人的位姿信息，这是监听TF坐标变换的关键步骤
+        self.buffer_= Buffer() 
+        self.listener = TransformListener(self.buffer_,self) 
 
     def get_pose_by_xyyaw(self,x,y,yaw):
         """
@@ -59,15 +63,86 @@ class PatrolNode(BasicNavigator):
         """
         通过参数值获取目标点集合
         """
+        points = []
+        self.target_points_ = self.get_parameter('target_points').value
+        if len(self.target_points_) % 3 != 0:
+            self.get_logger().warn('target_points 参数长度不是 3 的倍数，末尾无效数据将被忽略')
+        # 每 3 个数字构成一个目标点 (x, y, yaw)
+        for index in range(0, len(self.target_points_) // 3):
+            x = self.target_points_[index * 3]
+            y = self.target_points_[index * 3 + 1]
+            yaw = self.target_points_[index * 3 + 2]
+            points.append(self.get_pose_by_xyyaw(x, y, yaw))
+            self.get_logger().info(f'获取目标点 {index}->({x},{y},{yaw})')
+        return points
+      
 
-    def nav_to_pose(self,target_point):
+    def nav_to_pose(self,target_pose):
         """
         导航到指定的 PoseStamped 位置
         """
+        self.waitUntilNav2Active()  # 等待导航器完全就绪
+        result= self.goToPose(target_pose)  # 发送导航目标点
+        while not self.isTaskComplete():  # 循环等待导航任务完成
+            feedback = self.getFeedback()  # 获取导航反馈信息
+            if feedback:
+                self.get_logger().info(
+                    f'预计: {Duration.from_msg(feedback.estimated_time_remaining).nanoseconds / 1e9} 秒后到达目标点'
+                )
+        #最终结果判断
+        result = self.getResult()
+        if result == TaskResult.SUCCEEDED:
+            self.get_logger().info('导航成功，已到达目标点')
+        elif result == TaskResult.CANCELED:
+            self.get_logger().warn('导航已取消')
+        elif result == TaskResult.FAILED:
+            self.get_logger().error('导航失败，未能到达目标点')
+        else:
+            self.get_logger().error('导航结果：返回状态无效')
+
+
+
     def get_current_pose(self):
         """
         通过TF获取当前机器人位姿
         """
+        while rclpy.ok():
+            try:
+                # 获取从 map 坐标系到 base_footprint 坐标系的变换
+                tf = self.buffer_.lookup_transform(
+                    'map', 'base_footprint',rclpy.time.Time(seconds=0),
+                            rclpy.time.Duration(seconds=1))
+                transform = tf.transform
+                rotation_euler = euler_from_quaternion([
+                    transform.rotation.x,
+                    transform.rotation.y,
+                    transform.rotation.z,
+                    transform.rotation.w
+                ])
+                self.get_logger().info(f'当前机器人位姿：平移：{transform.translation},旋转四元数：{transform.rotation},旋转欧拉角：{rotation_euler}')
+                return transform
+            except Exception as e:
+                self.get_logger().warn(f'不能够获取坐标变换，原因：{str(e)}')
+
+
+        #写到此时发现get_target_points目标点只是转化为，了三维参数的还没有传入nav_to_pose，所以肯定是要在主函数做文章
+
+def main():
+    rclpy.init()
+    patrol = PatrolNode()
+    patrol.init_robot_pose()  # 初始化机器人位姿
+
+    while rclpy.ok():
+        points = patrol.get_target_points()  # 获取目标点集合
+        for target_pose in points:
+            patrol.nav_to_pose(target_pose)  # 导航到目标点
+
+    rclpy.shutdown()
+
+    #最后为了方便参数的修改，在config里添加一个patrol_config_yaml用来存储巡逻路径的配置。
+
+
+
         
         # self.initial_point_[0], self.initial_point_[1], self.initial_point_[2]))
         #将初始点的 x, y, yaw 转换为 PoseStamped 对象，并设置为导航器的初始位姿
