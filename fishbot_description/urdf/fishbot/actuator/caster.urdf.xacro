@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  
+  
+  
+    <!-- 万向轮 -->
+    <xacro:macro name="caster_xacro" params="caster_name xyz ">
+
+    <!-- 添加gazebo标签 -->
+        <gazebo reference="${caster_name}_caster_link">
+            <!-- 添加gazebo颜色标签 -->
+            <material>Gazebo/Yellow</material> 
+            <!-- 添加gazebo摩擦系数mu1, mu2，刚度kp，阻尼系数kd标签 -->
+            <mu1 value="0"/>
+            <mu2 value="0"/>
+            <kp value="1000000000"/>
+            <kd value="1.0"/>
+
+        </gazebo>
+
+
+        <link name= "${caster_name}_caster_link">
+    <!--  部件外观描述 -->
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <sphere radius="0.016" />  <!--sphere圆球状 半径0.016-->
+                </geometry>
+                <material name="yellow">
+                    <color rgba="1 1 0 0.8"/>
+                </material>
+            </visual>
+
+            <!-- 添加碰撞属性 -->
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <sphere radius="0.016" />  <!--sphere圆球状 半径0.016-->
+                </geometry>
+                <material name="yellow">
+                    <color rgba="1 1 0 0.8"/>
+                </material>
+            </collision>
+
+            <!--导入质量和惯性-->
+            <xacro:sphere_inertia m="1.0" r="0.016"/>
+
+        </link>
+
+         <!-- 声明base_link与${caster_name}_caster_link的关节关系 -->
+        <joint name="${caster_name}_caster_joint" type="fixed">  
+            <parent link="base_link"/>
+            <child link="${caster_name}_caster_link"/>
+            <origin xyz="${xyz}"/>  <!--子部件相对于父部件的偏移与旋转量-->
+            <axis xyz="0 0 0"/>      
+        </joint>
+    </xacro:macro>
+</robot>  

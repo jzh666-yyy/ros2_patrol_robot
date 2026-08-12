@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- 惯性测量传感器仿真及深度相机传感器仿真 -->
+    <xacro:macro name="gazebo_sensor_plugin">
+    <!-- 惯性测量传感器仿真 -->
+        <gazebo reference="imu_link"> <!-- 接收建模的参考坐标系 ，给传感器中imu_link使用 -->
+        <sensor type="imu" name="imu_sensor"> <!-- sensor标签，type为imu，name为imu_sensor -->
+            <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so"> <!-- IMU传感器的插件 -->
+                <ros>
+                    <namespace>/</namespace>          <!-- 节点命名空间 -->
+                    <remapping>~/out:=imu</remapping>  <!-- 将插件私有话题 ~/out 重映射到 /imu -->
+                </ros>
+
+    <initial_orientation_as_reference>false</initial_orientation_as_reference> <!-- IMU传感器的初始姿态是否作为参考坐标系 -->         
+            </plugin>
+            <always_on>true</always_on>       <!-- IMU传感器是否一直开启 -->
+            <update_rate>5</update_rate>        <!-- IMU传感器的更新频率 -->
+                <!-- 六轴噪声设置 -->
+                <imu>       
+                    <!-- IMU传感器的噪声参数 -->
+                    <angular_velocity>  <!-- IMU传感器的角速度噪声参数 -->
+                        <x>
+                            <noise type="gaussian">   <!-- IMU传感器的角速度噪声类型为高斯噪声 -->
+                                <mean>0.0</mean>        <!-- IMU传感器的角速度噪声均值 -->
+                                <stddev>2e-4</stddev>  <!-- IMU传感器的角速度噪声标准差 -->
+                                <bias_mean>0.0000075</bias_mean>  <!-- IMU传感器的角速度噪声偏置均值 -->
+                                <bias_stddev>0.0000008</bias_stddev>  <!-- IMU传感器的角速度噪声偏置标准差 -->
+                            </noise>
+                        </x>
+                        <y>
+                            <noise type="gaussian">
+                                <mean>0.0</mean>
+                                <stddev>2e-4</stddev>
+                                <bias_mean>0.0000075</bias_mean>
+                                <bias_stddev>0.0000008</bias_stddev>
+                            </noise>
+                        </y>
+                        <z>
+                            <noise type="gaussian">
+                                <mean>0.0</mean>
+                                <stddev>2e-4</stddev>
+                                <bias_mean>0.0000075</bias_mean>
+                                <bias_stddev>0.0000008</bias_stddev>
+                            </noise>
+                        </z>
+                    </angular_velocity>
+                    <linear_acceleration>  <!-- IMU传感器的线加速度噪声参数 -->
+                        <x>
+                            <noise type="gaussian">
+                                <mean>0.0</mean>
+                                <stddev>1.7e-2</stddev>
+                                <bias_mean>0.1</bias_mean>
+                                <bias_stddev>0.01</bias_stddev>
+                            </noise>
+                        </x>
+                        <y>
+                            <noise type="gaussian">
+                                <mean>0.0</mean>
+                                <stddev>1.7e-2</stddev>
+                                <bias_mean>0.1</bias_mean>
+                                <bias_stddev>0.01</bias_stddev>
+                            </noise>
+                        </y>
+                        <z>
+                            <noise type="gaussian">
+                                <mean>0.0</mean>
+                                <stddev>1.7e-2</stddev>
+                                <bias_mean>0.1</bias_mean>
+                                <bias_stddev>0.01</bias_stddev>
+                            </noise>
+                        </z>
+                    </linear_acceleration>
+                </imu>
+            </sensor>
+        </gazebo>
+<!-- 深度相机传感器仿真 -->
+        <gazebo reference="camera_link"> <!-- 接收建模的参考坐标系 ，给传感器中camera_link使用 -->
+            <sensor type="depth" name="camera_sensor"> <!-- sensor标签，type为depth，name为camera_sensor -->
+                <plugin name="camera_plugin" filename="libgazebo_ros_camera.so"> <!-- 深度相机传感器的插件 -->
+                    <frame_name>camera_optical_link</frame_name> <!-- 相机传感器的坐标系名称和建模中camera_optical_link使用一样，
+                            深度相机传感器默认坐标系前方为x，所以设置一个虚拟的相机平台camera_optical_link，让实物相机坐标系与传感器光学坐标系对齐 -->
+
+                </plugin>
+                <always_on>true</always_on>       <!-- 深度相机传感器是否一直开启 -->
+                <update_rate>10</update_rate>        <!-- 深度相机传感器的更新频率 -->
+                <camera name="camera"><!-- camera标签，name为camera -->
+                    <horizontal_fov>1.5009831567</horizontal_fov> <!-- 深度相机传感器的水平视场角 -->
+                    <image> 
+                        <width>800</width> <!-- 深度相机传感器的图像宽度 -->
+                        <height>600</height> <!-- 深度相机传感器的图像高度 -->
+                        <format>R8G8B8</format> <!-- 深度相机传感器的图像格式 -->
+                    </image>
+                    <distortion> <!-- 深度相机传感器的畸变参数 -->
+                        <k1>0.0</k1>        <!-- 深度相机传感器的径向畸变参数 -->
+                        <k2>0.0</k2>        <!-- 深度相机传感器的径向畸变参数 -->
+                        <k3>0.0</k3>        <!-- 深度相机传感器的径向畸变参数 -->
+                        <p1>0.0</p1>        <!-- 深度相机传感器的切向畸变参数 -->
+                        <p2>0.0</p2>        <!-- 深度相机传感器的切向畸变参数 -->
+                        <center>0.5 0.5</center> <!-- 深度相机传感器的畸变中心 -->
+                    </distortion> <!-- 深度相机传感器的畸变参数 -->
+                </camera>
+            </sensor>
+        </gazebo>
+
+
+    </xacro:macro>
+</robot>  

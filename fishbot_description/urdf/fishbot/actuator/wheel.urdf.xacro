@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  
+  
+  
+    <!-- 驱动轮 -->
+    <xacro:macro name="wheel_xacro" params="wheel_name xyz ">
+
+        <!-- 添加gazebo标签 -->
+        <gazebo reference="${wheel_name}_wheel_link">
+            <!-- 添加gazebo颜色标签 -->
+            <material>Gazebo/Yellow</material>
+            <!-- 添加gazebo摩擦系数mu1, mu2，刚度kp，阻尼系数kd标签 -->
+            <mu1 value="20.00"/>
+            <mu2 value="20.00"/>
+            <kp value="1000000000"/>
+            <kd value="1.0"/>
+
+
+        </gazebo>
+
+
+        <link name= "${wheel_name}_wheel_link">
+    <!--  部件外观描述 -->
+            <visual>
+                <origin xyz="0 0 0" rpy="1.57079 0 0"/>
+                <geometry>
+                    <cylinder radius="0.032" length="0.04"/>
+                </geometry>
+                <material name="yellow">
+                    <color rgba="1 1 0 0.8"/>
+                </material>
+            </visual>
+
+            <!-- 添加碰撞属性 -->
+            <collision>
+                <origin xyz="0 0 0" rpy="1.57079 0 0"/>
+                <geometry>
+                    <cylinder radius="0.032" length="0.04"/>
+                </geometry>
+                <material name="yellow">
+                    <color rgba="1 1 0 0.8"/>
+                </material>
+            </collision>
+            <!--导入质量和惯性-->
+            <xacro:cylinder_inertia m="1.0" r="0.032" h="0.04"/>
+
+            
+        </link>
+
+         <!-- 声明base_link与${wheel_name}_wheel_link的关节关系 -->
+        <joint name="${wheel_name}_wheel_joint" type="continuous">  
+            <parent link="base_link"/>
+            <child link="${wheel_name}_wheel_link"/>
+            <origin xyz="${xyz}"/>  <!--子部件相对于父部件的偏移与旋转量-->
+            <axis xyz="0 1 0"/>      <!--axis 旋转关节  表示绕y轴正方向转-->
+        </joint>
+    </xacro:macro>
+</robot>  

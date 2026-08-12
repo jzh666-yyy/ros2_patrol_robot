@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!--导入质量和惯性-->
+    <xacro:include filename="$(find fishbot_description)/urdf/fishbot/common_intertia.xacro"/>
+    
+    <!-- 声明雷达模块 -->
+    <xacro:macro name="laser_xacro" params="xyz">
+
+    <!-- 添加gazebo标签 -->
+        <gazebo reference="laser_cylinder_link">
+            <material>Gazebo/Green</material>
+
+        </gazebo>
+        <gazebo reference="laser_link">
+            <material>Gazebo/Green</material>
+
+        </gazebo>
+
+
+       
+        <!--雷达支撑杆-->
+        <link name= "laser_cylinder_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <cylinder radius="0.01" length="0.1"/>
+                </geometry>
+                <material name="green">
+                    <color rgba="0 1 0 0.8"/>
+                </material>
+            </visual>
+            <!-- 添加碰撞属性 -->
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <cylinder radius="0.01" length="0.1"/>
+                </geometry>
+                <material name="green">
+                    <color rgba="0 1 0 0.8"/>
+                </material>
+            </collision>
+            <!--导入质量和惯性-->
+            <xacro:cylinder_inertia m="1.0" r="0.01" h="0.1"/>
+
+        </link>
+
+        <!-- 声明base_link与laser_cylinder_link的关节关系 -->
+        <joint name="laser_cylinder_joint" type="fixed">  
+            <parent link="base_link"/>
+            <child link="laser_cylinder_link"/>
+            <origin xyz="${xyz}"/>    <!--子部件相对于父部件的偏移与旋转量-->
+        </joint>
+
+        <!--雷达-->
+        <link name= "laser_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <cylinder radius="0.02" length="0.02"/>
+                </geometry>
+                <material name="green">
+                    <color rgba="0 1 0 0.8"/>
+                </material>
+            </visual>
+
+            <!-- 添加碰撞属性 -->
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <cylinder radius="0.02" length="0.02"/>
+                </geometry>
+                <material name="green">
+                    <color rgba="0 1 0 0.8"/>
+                </material>
+            </collision>
+            <!--导入质量和惯性-->
+            <xacro:cylinder_inertia m="1.0" r="0.02" h="0.02"/>
+
+        </link>
+
+        <!-- 声明laser_cylinder_link与laser_link的关节关系 -->
+        <joint name="laser_joint" type="fixed">  
+            <parent link="laser_cylinder_link"/>
+            <child link="laser_link"/>
+            <origin xyz="0 0 0.05"/>  <!--子部件相对于父部件的偏移与旋转量-->
+        </joint>
+
+    </xacro:macro>
+
+    
+</robot>  

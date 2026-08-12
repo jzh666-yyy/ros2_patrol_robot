@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- 雷达传感器仿真 -->
+    <xacro:macro name="gazebo_senor_plugin">
+        <gazebo reference="laser_link"> <!-- 参考坐标系 ，给仿真中laser_link使用 -->
+            <sensor type="ray" name="laser_sensor">         <!-- 激光雷达传感器 -->
+                <plugin name="laserscan" filename="libgazebo_ros_ray_sensor.so"> <!-- 激光雷达传感器的插件 -->
+                    <ros>
+                        <namespace>/</namespace>          <!-- 节点命名空间 -->
+                        <remapping>~/out:=scan</remapping>  <!-- 控制激光雷达数据发布的topic名称为scan -->
+                    </ros>
+                    <output_type>sensor_msgs/LaserScan</output_type> <!-- 激光雷达数据的消息类型 -->
+                    <frameName>laser_link</frameName>  <!-- 激光雷达数据的坐标系名称和仿真中laser_link使用一样 -->
+                </plugin>
+                <always_on>true</always_on>       <!-- 激光雷达传感器是否一直开启 -->
+                <visualize>true</visualize>         <!-- 激光雷达传感器是否可视化 -->
+                <update_rate>15</update_rate>        <!-- 激光雷达传感器的更新频率 -->
+                <pose>0 0 0 0 0 0</pose>            <!-- 激光雷达传感器的位姿 -->
+                <!-- 激光雷达传感器的扫描参数 -->
+                <ray>       
+                    <scan>
+                    <!-- 激光雷达传感器的扫描范围 -->
+                        <horizontal>                <!-- 水平扫描参数 -->
+                            <samples>360</samples>    <!-- 水平扫描的采样点数 -->
+                            <resolution>1</resolution>  <!-- 水平扫描的分辨率 -->
+                            <min_angle>-0.000000</min_angle>    <!-- 水平扫描的最小角度 -->
+                            <max_angle>6.280000</max_angle>    <!-- 水平扫描的最大角度 -->
+                        </horizontal>
+                    </scan>
+                    <range>
+                    <!-- 激光雷达传感器的测距距离 -->
+                        <min>0.12</min> <!-- 激光雷达传感器的最小测距距离 -->
+                        <max>8.0</max> <!-- 激光雷达传感器的最大测距距离 -->
+                        <resolution>0.015</resolution> <!-- 激光雷达传感器的测距分辨率 -->
+                    </range>
+                    <noise>
+                    <!-- 激光雷达传感器的噪声参数 -->
+                        <type>gaussian</type> <!-- 激光雷达传感器的噪声类型 -->
+                        <mean>0.0</mean>        <!-- 激光雷达传感器的噪声均值 -->
+                        <stddev>0.01</stddev> <!-- 激光雷达传感器的噪声标准差 -->
+                    </noise>
+                </ray>
+            </sensor>
+        </gazebo>
+    </xacro:macro>
+</robot>  

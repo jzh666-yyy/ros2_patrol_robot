@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  
+    <xacro:macro name="gazebo_control_plugin">
+        <gazebo>
+            <plugin name='diff_drive' filename='libgazebo_ros_diff_drive.so'>
+
+            <!-- libgazebo_ros_diff_drive.so 订阅 /cmd_vel，发布里程计相关话题 -->
+            <!-- （差速器）diff_drive 标签的含义在书中 194 页 -->
+                <ros>
+                    <namespace>/</namespace>
+                    <remapping>cmd_vel:=cmd_vel</remapping>
+                    <remapping>odom:=odom</remapping>
+                </ros>
+                    <update_rate>30</update_rate>
+                
+                <!--wheels-->
+                <left_joint>left_wheel_joint</left_joint>   <!-- 建模左轮关节名称 -->
+                <right_joint>right_wheel_joint</right_joint>    <!-- 建模右轮关节名称 -->
+                <!-- libgazebo_ros_diff_drive.so启动之后就是绑定了libgazebo_ros_diff_drive.so
+                因为 libgazebo_ros_diff_drive.so 就是个gazebo的插件，所以也就是他门在一个平台，相互联系。-->
+
+
+                <!--kinematics-->
+                <wheel_separation>0.2</wheel_separation>    <!-- 两轮之间的距离 -->
+                <wheel_diameter>0.064</wheel_diameter>      <!-- 轮子的直径 -->
+
+                <!--limits-->
+                <max_wheel_torque>20</max_wheel_torque>     <!-- 轮子的最大扭矩 -->
+                <max_wheel_acceleration>1.0</max_wheel_acceleration>   <!-- 轮子的最大加速度 -->
+
+                <!--output-->
+                <publish_odom>true</publish_odom>           <!-- 是否发布里程计 -->
+                <publish_odom_tf>true</publish_odom_tf>     <!-- 是否发布里程计的tf -->
+                <publish_wheel_tf>true</publish_wheel_tf>     <!-- 是否发布车轮位置的tf -->
+
+                <odometry_frame>odom</odometry_frame>       <!-- 里程计的坐标系名称 -->
+                <robot_base_frame>base_footprint</robot_base_frame>     <!-- 机器人底盘的坐标系名称 -->
+            </plugin>        
+        </gazebo>
+    </xacro:macro>
+</robot>  

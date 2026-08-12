@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!--导入质量和惯性-->
+    <xacro:include filename="$(find fishbot_description)/urdf/fishbot/common_intertia.xacro"/>
+    
+    <!-- 声明imu模块 -->
+    <xacro:macro name="imu_xacro" params="xyz">
+
+    <!-- 添加gazebo标签 -->
+        <gazebo reference="imu_link">
+            <material>Gazebo/Black</material>
+
+        </gazebo>
+
+
+
+        <link name= "imu_link">
+    <!--  部件外观描述 -->
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.02 0.02 0.02"/>
+                </geometry>
+                <material name="black">
+                    <color rgba="0 0 0 0.5"/>
+                </material>
+            </visual>
+
+            <!-- 添加碰撞属性 -->
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.02 0.02 0.02"/>
+                </geometry>
+                <material name="black">
+                    <color rgba="0 0 0 0.5"/>
+                </material>
+            </collision>
+            <!--导入质量和惯性-->
+            <xacro:box_inertia m="1.0" w="0.02" h="0.02" d="0.02"/>
+
+        </link>
+
+        <!-- 声明base_link与imu_link的关节关系 -->
+        <joint name="imu_joint" type="fixed">  
+            <parent link="base_link"/>
+            <child link="imu_link"/>
+            <origin xyz="${xyz}"/>  <!--子部件相对于父部件的偏移与旋转量-->
+        </joint>
+    </xacro:macro>
+</robot>  

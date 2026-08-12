@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+    
+    <xacro:macro name="fishbot_ros2_control" >
+        <gazebo>
+            <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">  
+                
+                <robot_param>robot_description</robot_param> <!-- 指定机器人参数的名称，gazebo_ros2_control插件会从ros2参数服务器中获取该参数 -->
+                <robot_param_node>robot_state_publisher</robot_param_node> <!-- 指定机器人参数所在的节点名称，gazebo_ros2_control插件会从该节点中获取机器人参数 -->
+                <parameters>$(find fishbot_description)/config/fishbot_ros2_controller.yaml</parameters> <!-- 指定控制器gazebo配置文件的路径，与ros2_control配置 -->
+                <ros>
+        <remapping>/fishbot_diff_drive_controller/cmd_vel_unstamped:=/cmd_vel</remapping> <!-- 重新映射控制器的cmd_vel_unstamped话题到/cmd_vel -->
+            <remapping>/fishbot_diff_drive_controller/odom:=/odom</remapping> <!-- 重新映射控制器的odom话题到/odom -->
+                </ros>
+                
+            </plugin>
+        </gazebo>
+        <ros2_control name="FishBotGazeboSystem" type="system"> <!-- ros2_control 标签，type为system -->
+            <hardware><!-- hardware 标签 用于设置与硬件的接口配置 -->
+                <plugin>gazebo_ros2_control/GazeboSystem</plugin> <!-- 指定官方的虚拟物理硬件插件 -->
+            </hardware>
+
+ <!--【ROS 2 算法 / 你的手柄】
+         │
+         │  (1) 发送“左轮转动”指令
+         ▼
+ 【第 2 段：数据传输线 (GazeboSystem)】 ─── 将 ROS 指令翻译成物理信号
+         │
+         ▼
+ 【第 1 段：无线接收器 (libgazebo_ros2_control.so)】 ─── 挂在 Gazebo 车身上接收信号
+         │
+         ▼
+ 【Gazebo 真实小车】 ─── 物理轮胎真正转起来！-->
+            <joint name="left_wheel_joint">
+                <command_interface name="velocity">    <!-- 关节的velocity接口用于控制关节的速度 -->
+                    <param name= "min">-1</param> <!-- 关节的最小速度 -->
+                    <param name= "max">1</param>  <!-- 关节的最大速度 -->
+                </command_interface>
+                <command_interface name="effort">  <!-- 关节的effort接口用于控制关节的力 -->
+                    <param name= "min">-0.1</param> <!-- 关节的最小力 -->
+                    <param name= "max">0.1</param>  <!-- 关节的最大力 -->
+                </command_interface>      
+                <state_interface name="position"/> <!-- 关节的position接口用于获取关节的位置 -->
+                <state_interface name="velocity"/> <!-- 关节的velocity接口用于获取关节的速度 -->
+                <state_interface name="effort"/> <!-- 关节的effort接口用于获取关节的力 -->
+            </joint>
+
+            <joint name="right_wheel_joint">    
+                <command_interface name="velocity">    <!-- 关节的velocity接口用于控制关节的速度 -->
+                    <param name= "min">-1</param> <!-- 关节的最小速度 -->
+                    <param name= "max">1</param>  <!-- 关节的最大速度 -->
+                </command_interface>
+                <command_interface name="effort">  <!-- 关节的effort接口用于控制关节的力 -->
+                    <param name= "min">-0.1</param> <!-- 关节的最小力 -->
+                    <param name= "max">0.1</param>  <!-- 关节的最大力 -->
+                </command_interface>      
+                <state_interface name="position"/> <!-- 关节的position接口用于获取关节的位置 -->
+                <state_interface name="velocity"/> <!-- 关节的velocity接口用于获取关节的速度 -->
+                <state_interface name="effort"/> <!-- 关节的effort接口用于获取关节的力 -->
+            </joint>
+        </ros2_control>
+    </xacro:macro>
+</robot>
