@@ -1,0 +1,102 @@
+# 基于 ROS 2 和 Navigation 2 自动巡检机器人
+
+## 1. 项目介绍
+
+本项目实现了一个基于 ROS 2 与 Navigation 2 的自动巡检机器人系统，主要功能包括：
+
+- Gazebo 仿真环境中的移动机器人建模与运动控制。
+- 基于 Nav2 的多目标点自主导航巡检。
+- 巡检到点后自动播报状态信息。
+- 巡检到点后自动采集并保存相机图像。
+
+项目采用工作空间 chapt7_ws 管理，核心包如下：
+
+- fishbot_description：机器人模型、Gazebo 仿真与基础控制器加载。
+- fishbot_navigation2：Nav2 启动封装、地图与导航参数配置。
+- autopatrol_interfaces：巡检系统使用的服务接口定义。
+- autopatrol_robot：自动巡检主流程节点与语音播报节点。
+- fishbot_application / fishbot_cpp_application：相关功能示例节点。
+
+## 2. 使用方法
+- 系统版本：Ubunt22.04
+- ROS 版本：ROS 2 Humble
+
+### 2.1 安装依赖
+
+以下命令以 Ubuntu + ROS 2（建议 Humble）为例。
+
+1. 安装系统与 ROS 依赖
+
+	sudo apt update
+	sudo apt install -y \
+	  ros-humble-navigation2 \
+	  ros-humble-nav2-bringup \
+	  ros-humble-gazebo-ros-pkgs \
+	  ros-humble-xacro \
+	  ros-humble-robot-state-publisher \
+	  ros-humble-joint-state-publisher \
+	  ros-humble-joint-state-publisher-gui \
+	  ros-humble-tf-transformations \
+	  ros-humble-cv-bridge \
+	  ros-humble-vision-opencv
+
+2. 安装语音播报依赖
+
+	pip install espeakng
+
+	如果语音播放异常，可补充安装系统包：
+
+	sudo apt install -y espeak-ng libespeak-ng1
+
+3. 编译工作空间
+
+	cd ~/UAV_Project/chapt7/chapt7_ws
+	colcon build
+
+4. 加载环境
+
+	source /opt/ros/humble/setup.bash
+	source ~/UAV_Project/chapt7/chapt7_ws/install/setup.bash
+
+### 2.2 运行
+
+建议开启 3 个终端，并分别执行以下命令。
+
+1. 启动 Gazebo 仿真与机器人模型
+
+	cd ~/UAV_Project/chapt7/chapt7_ws
+	source install/setup.bash
+	ros2 launch fishbot_description gazebo_sim.launch.py
+
+2. 启动 Navigation 2
+
+	cd ~/UAV_Project/chapt7/chapt7_ws
+	source install/setup.bash
+	ros2 launch fishbot_navigation2 navigation2.launch.py
+
+3. 启动自动巡检与语音播报
+
+	cd ~/UAV_Project/chapt7/chapt7_ws
+	source install/setup.bash
+	ros2 launch autopatrol_robot autopatrol.launch.py
+
+运行后，机器人会按配置点位循环巡检，并在到达目标点后进行语音播报与图像记录。
+
+巡检参数位于：
+
+- autopatrol_robot/config/patrol_config.yaml
+
+可在该文件中调整：
+
+- initial_point：初始位姿 [x, y, yaw]
+- target_points：巡检点序列，按 [x1, y1, yaw1, x2, y2, yaw2, ...] 配置
+
+注意事项：
+
+- 自动巡检依赖 Nav2 已完成激活，请确认第二步正常启动后再执行第三步。
+- 若语音日志已打印但未听到声音，通常是播报过快或系统音频设备未就绪，可适当降低巡检节奏或检查音频输出设备。
+
+## 3. 作者
+
+- jiang
+- QQ：2840672015
