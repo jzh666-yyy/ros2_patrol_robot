@@ -6,7 +6,9 @@ from tf_transformations import euler_from_quaternion, quaternion_from_euler
 from rclpy.duration import Duration
 from autopatrol_interfaces.srv import SpeachText
 
-
+import cv2
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
 
 
 class PatrolNode(BasicNavigator):
@@ -21,7 +23,19 @@ class PatrolNode(BasicNavigator):
         self.listener = TransformListener(self.buffer_, self) 
         self.speak_client_ = self.create_client(SpeachText, 'speak_text')
 
-        
+        #订阅图像相关定义
+        self.declare_parameter('image_save_path','')
+        self.image_save_path_ = self.get_parameter('image_save_path').value
+        self.bridge_ = CvBridge()
+        self.laster_image = None
+        self.image_subscriber_ = self.create_subscription(
+            Image,
+            '/camera/image_raw',
+            self.image_callback,
+            10
+        )
+
+    
 
     def get_pose_by_xyyaw(self, x, y, yaw):
         """
@@ -126,6 +140,21 @@ class PatrolNode(BasicNavigator):
         else:
             self.get_logger().warn('语音服务调用失败')
 
+    def image_callback(self, msg):
+        """
+        将最新的消息放到laster_image中
+        """
+        self.laster_image = msg
+
+    def record_image(self):
+        """
+        记录图像
+        """
+        if self.laster_image is not None:
+            pose = self.get_current_pose()
+            cv_image = self.bridge_.imgmsg_to_cv2(self.laster_image)
+            cv2.imwrite(f"{self.image_save_path_}image_{pose.translation.x:3.2f}_{pose.translation.y:3.2f}_{pose.translation.z:3.2f}.png", cv_image)
+
 
 def main():
     rclpy.init()
@@ -141,5 +170,9 @@ def main():
             y = target_pose.pose.position.y
             patrol.speech_text(text=f'正在导航到目标点: {x}, {y}')
             patrol.nav_to_pose(target_pose)
+            #记录图像
+            patrol.speech_text(text=f'已到达目标点: {x}, {y}，准备记录图像')
+            patrol.record_image()
+            patrol.speech_text(text=f'图像记录完成')
 
     rclpy.shutdown()
